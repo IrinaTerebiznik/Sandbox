@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ciclos de Sueño</title>
+
+  <!-- Configuración PWA para iOS -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sueño" />
+  <meta name="theme-color" content="#0f172a" />
+
+  <!-- Ícono generado en base64 (luna minimalista) -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231e293b'/><path d='M62 72A26 26 0 0 1 38 28a26 26 0 1 0 24 44z' fill='%23a5b4fc'/></svg>" />
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-soft: #263349;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #a5b4fc;
+      --accent-soft: rgba(165, 180, 252, 0.14);
+      --mint: #86efac;
+      --mint-soft: rgba(134, 239, 172, 0.12);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding: env(safe-area-inset-top, 20px) 18px env(safe-area-inset-bottom, 24px);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding-top: 12px;
+    }
+
+    header {
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    header p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Selector de modo */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 14px;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Tarjetas */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    /* Chips de tiempo para dormirse */
+    .chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .chip {
+      background: var(--surface-soft);
+      border: 1px solid transparent;
+      color: var(--text);
+      padding: 10px 4px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .chip.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .custom-minutes {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-top: 4px;
+    }
+
+    .custom-minutes span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .custom-minutes input {
+      width: 72px;
+      background: var(--surface-soft);
+      border: none;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: center;
+      padding: 6px;
+      outline: none;
+    }
+
+    /* Selector de hora para despertar */
+    .time-picker-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--bg);
+      padding: 14px;
+      border-radius: 14px;
+    }
+
+    input[type="time"] {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 2rem;
+      font-weight: 600;
+      font-family: inherit;
+      outline: none;
+      color-scheme: dark;
+    }
+
+    /* Resultados */
+    .results-title {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .cycles-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cycle-item {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease;
+    }
+
+    .cycle-item:active {
+      transform: scale(0.98);
+    }
+
+    .cycle-item.recommended {
+      border-color: rgba(134, 239, 172, 0.35);
+      background: linear-gradient(135deg, var(--surface) 0%, rgba(134, 239, 172, 0.07) 100%);
+    }
+
+    .time-main {
+      font-size: 1.45rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .cycle-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+    }
+
+    .cycle-item.recommended .badge {
+      background: var(--mint-soft);
+      color: var(--mint);
+    }
+
+    /* Desglose modo despertar */
+    .wind-down-box {
+      background: var(--accent-soft);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .wind-down-box .wd-label {
+      font-size: 0.82rem;
+      color: var(--accent);
+    }
+
+    .wind-down-box .wd-time {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Notificaciones / Toast */
+    .notif-bar {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .btn-notif {
+      background: var(--surface);
+      border: 1px solid rgba(165, 180, 252, 0.25);
+      color: var(--accent);
+      padding: 12px;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #334155;
+      color: #f8fafc;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      opacity: 0;
+      transition: all 0.25s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Ciclos de Sueño</h1>
+      <p>Descanso sincronizado cada 90 minutos</p>
+    </header>
+
+    <!-- Selector de modo -->
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-sleep" onclick="switchMode('sleep')">Me voy a dormir</button>
+      <button class="tab-btn" id="tab-wake" onclick="switchMode('wake')">Quiero despertar a...</button>
+    </div>
+
+    <!-- MODO 1: DORMIR AHORA / EN X MINUTOS -->
+    <section id="view-sleep" class="card">
+      <div>
+        <span class="label">¿En cuánto tiempo te duermes?</span>
+        <div class="chips" id="preset-chips">
+          <button class="chip" data-min="0" onclick="selectOffset(0, this)">Ahora</button>
+          <button class="chip selected" data-min="15" onclick="selectOffset(15, this)">15 min</button>
+          <button class="chip" data-min="30" onclick="selectOffset(30, this)">30 min</button>
+          <button class="chip" data-min="45" onclick="selectOffset(45, this)">45 min</button>
+        </div>
+      </div>
+
+      <div class="custom-minutes">
+        <span>Otro tiempo (minutos):</span>
+        <input type="number" id="custom-min-input" min="0" max="240" value="15" oninput="handleCustomInput(this.value)" />
+      </div>
+    </section>
+
+    <!-- MODO 2: HORA DE DESPERTAR -->
+    <section id="view-wake" class="card hidden">
+      <div>
+        <span class="label">Hora a la que quieres despertar</span>
+        <div class="time-picker-wrap">
+          <input type="time" id="wake-time-input" value="07:00" onchange="calculateFromWake()" />
+        </div>
+      </div>
+
+      <div class="custom-minutes">
+        <span>Minutos para relajarte antes de dormir:</span>
+        <input type="number" id="winddown-input" min="0" max="120" value="20" oninput="calculateFromWake()" />
+      </div>
+    </section>
+
+    <!-- LISTA DE RESULTADOS -->
+    <p class="results-title" id="results-subtitle">Horarios ideales para poner tu alarma:</p>
+    <div class="cycles-grid" id="results-list"></div>
+
+    <!-- NOTIFICACIONES -->
+    <div class="notif-bar">
+      <button class="btn-notif" id="notif-btn" onclick="setupNotification()">🔔 Activar recordatorio para ir a dormir</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Hora copiada al portapapeles</div>
+
+  <script>
+    const CYCLE_MINUTES = 90;
+    let currentMode = 'sleep';
+    let sleepOffsetMinutes = 15;
+    let scheduledTimer = null;
+
+    // Actualizar reloj automáticamente cada 30s si estamos en modo "dormir"
+    setInterval(() => {
+      if (currentMode === 'sleep') calculateFromSleep();
+    }, 30000);
+
+    function switchMode(mode) {
+      currentMode = mode;
+      document.getElementById('tab-sleep').classList.toggle('active', mode === 'sleep');
+      document.getElementById('tab-wake').classList.toggle('active', mode === 'wake');
+      document.getElementById('view-sleep').classList.toggle('hidden', mode !== 'sleep');
+      document.getElementById('view-wake').classList.toggle('hidden', mode !== 'wake');
+
+      if (mode === 'sleep') {
+        document.getElementById('results-subtitle').textContent = 'Toca un horario para copiarlo:';
+        calculateFromSleep();
+      } else {
+        document.getElementById('results-subtitle').textContent = 'Horarios recomendados para acostarte:';
+        calculateFromWake();
+      }
+    }
+
+    function selectOffset(mins, btn) {
+      sleepOffsetMinutes = mins;
+      document.getElementById('custom-min-input').value = mins;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+      if (btn) btn.classList.add('selected');
+      calculateFromSleep();
+    }
+
+    function handleCustomInput(val) {
+      const mins = Math.max(0, parseInt(val, 10) || 0);
+      sleepOffsetMinutes = mins;
+      document.querySelectorAll('.chip').forEach(c => {
+        c.classList.toggle('selected', parseInt(c.dataset.min, 10) === mins);
+      });
+      calculateFromSleep();
+    }
+
+    function formatTime(date) {
+      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+    }
+
+    function calculateFromSleep() {
+      const now = new Date();
+      const fallAsleepTime = new Date(now.getTime() + sleepOffsetMinutes * 60000);
+      const list = document.getElementById('results-list');
+      list.innerHTML = '';
+
+      // Mostrar de 3 a 6 ciclos (4.5h a 9h)
+      const cyclesToShow = [6, 5, 4, 3];
+      cyclesToShow.forEach(cycles => {
+        const wakeDate = new Date(fallAsleepTime.getTime() + cycles * CYCLE_MINUTES * 60000);
+        const timeStr = formatTime(wakeDate);
+        const hours = (cycles * 1.5).toFixed(1).replace('.0', '');
+        const isRecommended = cycles === 5 || cycles === 6;
+
+        const item = document.createElement('div');
+        item.className = `cycle-item ${isRecommended ? 'recommended' : ''}`;
+        item.onclick = () => copyTime(timeStr);
+        item.innerHTML = `
+          <div>
+            <div class="time-main">${timeStr}</div>
+            <div class="cycle-sub">${cycles} ciclos · ${hours} h de sueño</div>
+          </div>
+          <span class="badge">${isRecommended ? 'Óptimo' : 'Corto'}</span>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function calculateFromWake() {
+      const wakeInput = document.getElementById('wake-time-input').value;
+      if (!wakeInput) return;
+
+      const windDownMins = Math.max(0, parseInt(document.getElementById('winddown-input').value, 10) || 0);
+      const [h, m] = wakeInput.split(':').map(Number);
+
+      const wakeDate = new Date();
+      wakeDate.setHours(h, m, 0, 0);
+
+      const list = document.getElementById('results-list');
+      list.innerHTML = '';
+
+      const cyclesToShow = [6, 5, 4];
+      cyclesToShow.forEach(cycles => {
+        const sleepDate = new Date(wakeDate.getTime() - cycles * CYCLE_MINUTES * 60000);
+        const relaxDate = new Date(sleepDate.getTime() - windDownMins * 60000);
+
+        const sleepStr = formatTime(sleepDate);
+        const relaxStr = formatTime(relaxDate);
+        const hours = (cycles * 1.5).toFixed(1).replace('.0', '');
+        const isRecommended = cycles === 5 || cycles === 6;
+
+        const item = document.createElement('div');
+        item.className = `cycle-item ${isRecommended ? 'recommended' : ''}`;
+        item.onclick = () => copyTime(relaxStr);
+        item.innerHTML = `
+          <div>
+            <div class="time-main">Dormir ${sleepStr}</div>
+            <div class="cycle-sub">Acostarse y relajar: <strong>${relaxStr}</strong> (${cycles} ciclos · ${hours}h)</div>
+          </div>
+          <span class="badge">${isRecommended ? 'Óptimo' : 'Mínimo'}</span>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function copyTime(timeStr) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(timeStr);
+      }
+      showToast(`Hora ${timeStr} copiada`);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    async function setupNotification() {
+      if (!('Notification' in window)) {
+        showToast('Instala la app en Inicio para usar notificaciones');
+        return;
+      }
+
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        showToast('Permiso de notificaciones denegado en iOS');
+        return;
+      }
+
+      if (scheduledTimer) clearTimeout(scheduledTimer);
+
+      if (currentMode === 'sleep') {
+        const ms = Math.max(1000, sleepOffsetMinutes * 60000);
+        showToast(`Aviso programado en ${sleepOffsetMinutes} min`);
+        scheduledTimer = setTimeout(() => {
+          new Notification('Hora de cerrar los ojos 🌙', {
+            body: 'Tu ciclo de sueño comienza ahora. ¡Que descanses!'
+          });
+        }, ms);
+      } else {
+        // En modo despertar, programa aviso para el ciclo de 5 ciclos (7.5h)
+        const wakeInput = document.getElementById('wake-time-input').value;
+        const windDownMins = parseInt(document.getElementById('winddown-input').value, 10) || 0;
+        const [h, m] = wakeInput.split(':').map(Number);
+
+        let target = new Date();
+        target.setHours(h, m, 0, 0);
+        if (target <= new Date()) target.setDate(target.getDate() + 1);
+
+        // 5 ciclos (450 min) + tiempo de relajación
+        const relaxTime = new Date(target.getTime() - (450 + windDownMins) * 60000);
+        const diffMs = relaxTime.getTime() - Date.now();
+
+        if (diffMs <= 0) {
+          new Notification('Ya es hora de relajarte 🌙', {
+            body: `Acuéstate ahora para despertar descansado a las ${wakeInput}.`
+          });
+        } else {
+          showToast(`Aviso listo para las ${formatTime(relaxTime)}`);
+          scheduledTimer = setTimeout(() => {
+            new Notification('Hora de desconectar 🌙', {
+              body: `Prepárate para dormir y despertar a las ${wakeInput}.`
+            });
+          }, diffMs);
+        }
+      }
+    }
+
+    // Inicializar
+    calculateFromSleep();
+  </script>
+</body>
+</html>
