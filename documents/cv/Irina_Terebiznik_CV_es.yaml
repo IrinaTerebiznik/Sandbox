@@ -1,0 +1,170 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rendercv/rendercv/refs/tags/v2.8/schema.json
+#
+# CV MAESTRO de Irina Terebiznik — VERSIÓN EN ESPAÑOL.
+# Es la traducción de Irina_Terebiznik_CV.yaml (inglés). Si cambiás uno, cambiá el otro.
+# Generar el PDF:  cd ~/Downloads/cv && .venv/bin/rendercv render Irina_Terebiznik_CV_es.yaml
+#
+# Reglas para quien lo edite (persona o IA):
+# - Solo texto real. No inventar logros ni números.
+# - Fechas en formato AAAA-MM. "present" para lo actual.
+# - Una columna, sin tablas ni íconos: así lo leen bien los filtros ATS.
+# - Para una postulación: copiar este archivo y borrar lo que no aplique.
+
+cv:
+  name: Irina Terebiznik
+  headline: Robotics Software Engineer · Estudiante avanzada de Ingeniería Electrónica
+  location: Buenos Aires, Argentina
+  email: iriterebi@gmail.com
+  phone: "+54 11 4064 3471"
+  social_networks:
+    # TODO: completar con el usuario real de LinkedIn (lo que va después de linkedin.com/in/)
+    # - network: LinkedIn
+    #   username: TU_USUARIO
+    - network: Instagram
+      username: its_hey_iri
+  sections:
+    Resumen:
+      - Robotics Software Engineer con más de 4 años en InOrbit AI, desde el soporte de flotas de robots en producción hasta el desarrollo de integraciones de robots con Python, ROS 2 y Docker. Estudiante avanzada de Ingeniería Electrónica en la UTN FRBA. Cofundadora de Women in Robotics Argentina y divulgadora científica, con experiencia en oratoria, mentoría y construcción de comunidad.
+
+    Experiencia:
+      - company: InOrbit AI
+        position: Robotics Software Engineer
+        start_date: 2024-12
+        end_date: present
+        location: Buenos Aires, Argentina
+        highlights:
+          - Desarrollo de conectores que integran robots de distintos fabricantes a la plataforma de gestión de flotas de InOrbit (Python, InOrbit Edge SDK)
+          - Desarrollo y pruebas de software de robótica con ROS / ROS 2, Docker y flotas simuladas en Gazebo
+      - company: Centro de Investigación e Innovación Educativa (CIIE), UTN FRBA
+        position: Pasante
+        start_date: 2023-05
+        end_date: present
+        location: Buenos Aires, Argentina
+      - company: InOrbit AI
+        position: Roboteer
+        start_date: 2022-03
+        end_date: 2024-11
+        location: Buenos Aires, Argentina
+        highlights:
+          - Evaluación, diagnóstico y resolución de incidentes en flotas de robots de clientes
+          - Anticipación de fallas recurrentes y diseño de soluciones preventivas para evitar tiempos de inactividad
+          - Referente técnica para clientes y partners
+      - company: Parque Tecnópolis
+        position: Guía
+        start_date: 2021-09
+        end_date: 2021-12
+        location: Buenos Aires, Argentina
+      - company: Clínica privada
+        position: Asistente administrativa
+        start_date: 2020-01
+        end_date: 2022-01
+        location: Buenos Aires, Argentina
+
+    Educación:
+      - institution: Universidad Tecnológica Nacional (UTN FRBA)
+        area: Ingeniería Electrónica
+        start_date: 2020-03
+        end_date: 2028-12
+        location: Buenos Aires, Argentina
+        highlights:
+          - Estudiante avanzada, egreso previsto en 2028
+      - institution: Asociación ORT Argentina
+        area: Secundario con orientación en Tecnología
+        start_date: 2014-03
+        end_date: 2019-12
+        location: Buenos Aires, Argentina
+        highlights:
+          - Egresada con honores
+
+    Habilidades:
+      - label: Programación
+        details: Python, C++, C, C#, Java
+      - label: Robótica
+        details: ROS, ROS 2, Gazebo, integración de flotas de robots
+      - label: Sistemas embebidos
+        details: Arduino, NodeMCU (ESP8266, ATmega328), Raspberry Pi
+      - label: Redes y protocolos
+        details: TCP/IP, SSH, SCP, DHCP, DNS, MQTT, UART
+      - label: Herramientas
+        details: Linux, Docker, Kubernetes, Git (GitHub, GitLab), VS Code, Visual Studio, Qt Creator, Android Studio, Unity
+      - label: Electrónica y hardware
+        details: Diseño de circuitos, diseño de PCB, soldadura, modelado 3D
+      - label: Herramientas de IA
+        details: Desarrollo asistido por IA (Claude Code)
+      - label: Habilidades blandas
+        details: Oratoria, mentoría, construcción de comunidad, comunicación con clientes y partners, trabajo en equipo (deporte competitivo en equipo desde los 15 años)
+
+    Premios y hackathons:
+      - bullet: "**1.er puesto, Robotics Track** — Dev3pack Global Hackathon (2026). Entre 386 proyectos de más de 50 países"
+      - bullet: "**Science Communicator Ambassador** — IEEE CASE (2026)"
+      - bullet: "**IDEA Travel Support** — IEEE CASE, China (2026)"
+      - bullet: "**Beca de diversidad** — ROSCon (2025)"
+      - bullet: "**Participante** — JPMorgan Code for Good Hackathon (2025)"
+      - bullet: "**3.er puesto** — Hackathon UDESA y Santander (2023)"
+      - bullet: "**Ganadora** — Women in Tech Talent Day, IEEE WIE y JP Morgan (2023)"
+      - bullet: "**Participante** — IBM Call for Code Bootcamp (2019)"
+
+    Liderazgo y comunidad:
+      - company: Women in Robotics Argentina
+        position: Cofundadora, organizadora y Brand Community Lead
+        start_date: 2025-11
+        end_date: present
+        location: Buenos Aires, Argentina
+        highlights:
+          - Organicé WiR Up, el primer encuentro presencial de la comunidad (más de 30 asistentes, 2026)
+          - Representé a la comunidad como panelista en el Ethereum Open Meetup y como invitada en UTN Streaming (2026)
+          - Coorganicé una actividad por el 8M con UTN y Mujeres en Cripto (2026)
+      - company: "@its_hey_iri"
+        position: Divulgadora científica
+        start_date: 2026-05
+        end_date: present
+        highlights:
+          - Videos cortos de electrónica y robótica que desmitifican la ingeniería e inspiran a más jóvenes, sobre todo chicas, a sumarse a STEM
+      - company: Chicas en Tecnología
+        position: Embajadora y mentora de talleres de robótica
+        start_date: 2025-11
+        end_date: present
+      - company: Technovation Girls (Club de Chicas Programadoras)
+        position: Mentora
+        start_date: 2026-02
+        end_date: present
+
+    Charlas, paneles y talleres:
+      - bullet: "**Panelista** — Ethereum Open Meetup (2026), Expo Robot (2026), Women in Engineering Celebration Day de IEEE WIE Argentina (2026)"
+      - bullet: "**Instructora de talleres de robótica** — UTN FRBA (2025, 2026), Robotics Meetup de Dev3pack (2026), ROBOTEAM Experiencia STEM II (2021), GDG WTM (2020)"
+      - bullet: "**Lightning talk** — ROSCon (2025)"
+      - bullet: "**Oradora** — Ideantes (2025), Nerdearla (2024), WTM GDG Connect Day (2020), Google DevFest (2019)"
+      - bullet: "**Instructora** — Curso de Arduino para chicos, Probiblio (2020)"
+      - bullet: "**Voluntaria** — Chicas en Tecnología, Club de Chicas Programadoras, Women in the Move de IEEE WIE y JP Morgan (2023)"
+
+    Idiomas:
+      - label: Español
+        details: Nativo
+      - label: Inglés
+        details: Avanzado (Cambridge FCE, 2017)
+
+    Certificaciones:
+      - bullet: IBUR Especialista en Inversiones Bursátiles — Campus Virtual ICB (2026)
+      - bullet: Protagonistas del Futuro — Chicas en Tecnología (2022)
+      - bullet: Python Core — Sololearn (2021)
+      - bullet: Curso de Arduino — INSPT (2018)
+
+design:
+  theme: classic
+  header:
+    connections:
+      phone_number_format: international
+  sections:
+    show_time_spans_in: []
+
+locale:
+  language: spanish
+
+settings:
+  render_command:
+    typst_path: OUTPUT_FOLDER/Irina_Terebiznik_CV_ES.typ
+    pdf_path: OUTPUT_FOLDER/Irina_Terebiznik_CV_ES.pdf
+    png_path: OUTPUT_FOLDER/Irina_Terebiznik_CV_ES.png
+    dont_generate_html: true
+    dont_generate_markdown: true
+    dont_generate_png: false
